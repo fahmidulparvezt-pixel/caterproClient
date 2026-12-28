@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, CalendarCheck, CreditCard, UtensilsCrossed } from "lucide-react";
@@ -17,69 +18,57 @@ export default function Hero() {
   const loggedIn = Boolean(session?.user);
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-accent/60 to-background">
-      <div className="mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 sm:py-28 lg:px-8">
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mx-auto mb-4 w-fit rounded-full border bg-background px-4 py-1 text-xs font-medium text-primary"
-        >
-          Catering made simple
-        </motion.p>
+    <section className="bg-accent/40">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+          <h1 className="font-serif text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
+            Great food for every <span className="text-primary">special occasion</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
+            Compare catering packages, book your event date and pay online. Weddings, birthdays and corporate
+            events, handled by trusted caterers.
+          </p>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="mx-auto max-w-3xl font-serif text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl"
-        >
-          Great food for every <span className="text-primary">special occasion</span>
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mx-auto mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg"
-        >
-          Compare catering packages, book your event date and pay online. Weddings, birthdays and corporate
-          events, handled by trusted caterers.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
-        >
-          <Link href="/packages" className={buttonVariants({ size: "lg" })}>
-            Browse packages
-            <ArrowRight className="size-4" />
-          </Link>
-          {!isPending && (
-            <Link
-              href={loggedIn ? "/dashboard" : "/register"}
-              className={buttonVariants({ size: "lg", variant: "outline" })}
-            >
-              {loggedIn ? "Go to dashboard" : "Create an account"}
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/packages" className={buttonVariants({ size: "lg" })}>
+              Explore Catering Services
+              <ArrowRight className="size-4" />
             </Link>
-          )}
+            {!isPending && (
+              <Link
+                href={loggedIn ? "/dashboard" : "/contact"}
+                className={buttonVariants({ size: "lg", variant: "outline" })}
+              >
+                {loggedIn ? "Go to dashboard" : "Become a Catering Partner"}
+              </Link>
+            )}
+          </div>
+
+          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium">
+            {stats.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex items-center gap-2">
+                <Icon className="size-4 text-primary" />
+                {label}
+              </li>
+            ))}
+          </ul>
         </motion.div>
 
-        <motion.ul
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="mx-auto mt-14 grid max-w-3xl gap-4 sm:grid-cols-3"
+        <motion.div
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="relative aspect-[4/3] overflow-hidden rounded-t-full rounded-b-2xl bg-muted shadow-lg"
         >
-          {stats.map(({ icon: Icon, label }) => (
-            <li key={label} className="flex items-center justify-center gap-2 rounded-xl border bg-card px-4 py-3 text-sm font-medium">
-              <Icon className="size-4 text-primary" />
-              {label}
-            </li>
-          ))}
-        </motion.ul>
+          <Image
+            src="/hero.jpg"
+            alt="Catering food served for an event"
+            fill
+            priority
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+          />
+        </motion.div>
       </div>
     </section>
   );
