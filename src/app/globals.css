@@ -49,74 +49,41 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* CaterPro brand: warm black, matte off-white, coffee caramel */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.2 0.02 50);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 50);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 50);
-  /* CaterPro brand: warm orange */
-  --primary: oklch(0.646 0.222 41.116);
-  --primary-foreground: oklch(0.985 0.01 60);
-  --secondary: oklch(0.97 0.02 75);
-  --secondary-foreground: oklch(0.3 0.04 50);
-  --muted: oklch(0.97 0.012 75);
-  --muted-foreground: oklch(0.5 0.03 55);
-  --accent: oklch(0.96 0.035 70);
-  --accent-foreground: oklch(0.35 0.08 45);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.015 70);
-  --input: oklch(0.92 0.015 70);
-  --ring: oklch(0.646 0.222 41.116);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.769 0.188 70.08);
-  --chart-3: oklch(0.6 0.118 184.704);
-  --chart-4: oklch(0.55 0.2 262);
-  --chart-5: oklch(0.65 0.2 145);
+  color-scheme: dark;
+  --background: #0e0d0c;
+  --foreground: #ede8df;
+  --card: rgb(28 25 23 / 82%);
+  --card-foreground: #ede8df;
+  --popover: #1a1816;
+  --popover-foreground: #ede8df;
+  --primary: #d4a373;
+  --primary-foreground: #1a120b;
+  --secondary: #24201d;
+  --secondary-foreground: #ede8df;
+  --muted: #211e1b;
+  --muted-foreground: #a8a096;
+  --accent: #2b2420;
+  --accent-foreground: #f3eee5;
+  --destructive: #f87171;
+  --border: rgb(237 232 223 / 12%);
+  --input: rgb(237 232 223 / 18%);
+  --ring: #d4a373;
+  --chart-1: #d4a373;
+  --chart-2: #e9c46a;
+  --chart-3: #8ab6a9;
+  --chart-4: #a59bd6;
+  --chart-5: #c97b63;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0.008 75);
-  --sidebar-foreground: oklch(0.2 0.02 50);
-  --sidebar-primary: oklch(0.646 0.222 41.116);
-  --sidebar-primary-foreground: oklch(0.985 0.01 60);
-  --sidebar-accent: oklch(0.96 0.035 70);
-  --sidebar-accent-foreground: oklch(0.35 0.08 45);
-  --sidebar-border: oklch(0.92 0.015 70);
-  --sidebar-ring: oklch(0.646 0.222 41.116);
-}
-
-.dark {
-  --background: oklch(0.16 0.01 50);
-  --foreground: oklch(0.975 0.01 70);
-  --card: oklch(0.21 0.015 50);
-  --card-foreground: oklch(0.975 0.01 70);
-  --popover: oklch(0.21 0.015 50);
-  --popover-foreground: oklch(0.975 0.01 70);
-  --primary: oklch(0.7 0.19 45);
-  --primary-foreground: oklch(0.16 0.02 50);
-  --secondary: oklch(0.27 0.02 50);
-  --secondary-foreground: oklch(0.975 0.01 70);
-  --muted: oklch(0.27 0.02 50);
-  --muted-foreground: oklch(0.72 0.03 65);
-  --accent: oklch(0.3 0.03 50);
-  --accent-foreground: oklch(0.975 0.01 70);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.19 45);
-  --chart-1: oklch(0.7 0.19 45);
-  --chart-2: oklch(0.8 0.16 80);
-  --chart-3: oklch(0.7 0.12 185);
-  --chart-4: oklch(0.65 0.2 262);
-  --chart-5: oklch(0.72 0.18 145);
-  --sidebar: oklch(0.21 0.015 50);
-  --sidebar-foreground: oklch(0.975 0.01 70);
-  --sidebar-primary: oklch(0.7 0.19 45);
-  --sidebar-primary-foreground: oklch(0.16 0.02 50);
-  --sidebar-accent: oklch(0.3 0.03 50);
-  --sidebar-accent-foreground: oklch(0.975 0.01 70);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.7 0.19 45);
+  --sidebar: #141211;
+  --sidebar-foreground: #ede8df;
+  --sidebar-primary: #d4a373;
+  --sidebar-primary-foreground: #1a120b;
+  --sidebar-accent: #2b2420;
+  --sidebar-accent-foreground: #f3eee5;
+  --sidebar-border: rgb(237 232 223 / 12%);
+  --sidebar-ring: #d4a373;
 }
 
 @layer base {
@@ -125,6 +92,12 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* soft blurred glows behind the whole site */
+    background-image:
+      radial-gradient(60rem 40rem at 10% 0%, rgb(212 163 115 / 14%), transparent 70%),
+      radial-gradient(50rem 40rem at 95% 35%, rgb(139 94 60 / 16%), transparent 70%),
+      radial-gradient(55rem 45rem at 30% 100%, rgb(96 70 52 / 18%), transparent 70%);
+    background-attachment: fixed;
   }
   html {
     @apply font-sans;
