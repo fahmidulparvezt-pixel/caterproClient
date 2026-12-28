@@ -143,6 +143,13 @@ export default function CustomerBookings() {
                     <p className="text-xl font-bold text-primary">{formatPrice(b.totalAmount)}</p>
                   </div>
 
+                  <Link
+                    href={`/dashboard/customer/bookings/${b._id}`}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    View details
+                  </Link>
+
                   {b.awaitingPayment ? (
                     <Button onClick={() => handlePay(b)} disabled={payingId === b._id}>
                       <CreditCard className="size-4" />
