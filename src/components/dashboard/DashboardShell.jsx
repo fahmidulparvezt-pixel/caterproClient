@@ -16,6 +16,7 @@ import {
   Menu,
   Package,
   Receipt,
+  Search,
   Store,
   UserRound,
   Users,
@@ -32,6 +33,7 @@ import { signOut, useSession } from "@/lib/auth-client";
 const NAV = {
   customer: [
     { href: "/dashboard/customer", label: "Overview", icon: LayoutDashboard, exact: true },
+    { href: "/dashboard/customer/packages", label: "Explore packages", icon: Search },
     { href: "/dashboard/customer/bookings", label: "My bookings", icon: CalendarCheck },
     { href: "/dashboard/customer/payments", label: "Payment history", icon: CreditCard },
     { href: "/dashboard/customer/profile", label: "My profile", icon: UserRound },
