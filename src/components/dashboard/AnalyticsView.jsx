@@ -15,7 +15,17 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { AlertCircle, CalendarCheck, Users, Wallet } from "lucide-react";
+import {
+  AlertCircle,
+  CalendarCheck,
+  CheckCircle2,
+  ClipboardList,
+  Package,
+  ThumbsUp,
+  UserCog,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,12 +39,12 @@ function Stat({ icon: Icon, label, value, hint }) {
   return (
     <Card>
       <CardContent className="flex items-center gap-4">
-        <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <Icon className="size-6" />
         </span>
-        <div>
+        <div className="min-w-0">
           <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="text-2xl font-bold">{value}</p>
+          <p className="truncate text-2xl font-bold">{value}</p>
           {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
         </div>
       </CardContent>
@@ -46,18 +56,62 @@ function Empty({ text }) {
   return <p className="py-12 text-center text-sm text-muted-foreground">{text}</p>;
 }
 
-export default function AnalyticsView({ title, subtitle, bookingsHref }) {
+// role: "manager" | "admin"
+export default function AnalyticsView({ role, title, subtitle, bookingsHref }) {
   const [data, setData] = useState(null);
+  const [packageCount, setPackageCount] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     api("/api/analytics/overview", { auth: true })
       .then((res) => setData(res.data))
       .catch((e) => setError(e.message));
-  }, []);
+
+    const packagesPath = role === "admin" ? "/api/packages/admin/all" : "/api/packages/manager/mine";
+    api(packagesPath, { auth: true })
+      .then((res) => setPackageCount(res.data.length))
+      .catch(() => setPackageCount(null));
+  }, [role]);
 
   const statusData = (data?.statusDistribution || []).map((s) => ({ name: prettyStatus(s.status), value: s.count }));
-  const customers = data?.userCounts?.find((u) => u.role === "customer")?.count;
+
+  const countOf = (...statuses) =>
+    (data?.statusDistribution || [])
+      .filter((s) => statuses.includes(s.status))
+      .reduce((total, s) => total + s.count, 0);
+
+  const userCount = (r) => data?.userCounts?.find((u) => u.role === r)?.count ?? 0;
+  const packagesValue = packageCount ?? "-";
+
+  const cards = data
+    ? role === "admin"
+      ? [
+          { icon: Users, label: "Registered customers", value: userCount("customer") },
+          { icon: UserCog, label: "Catering managers", value: userCount("manager") },
+          { icon: Package, label: "Catering packages", value: packagesValue },
+          { icon: ClipboardList, label: "Total bookings", value: data.totals.totalBookings },
+          { icon: CheckCircle2, label: "Completed events", value: countOf("completed") },
+          { icon: Wallet, label: "Total revenue received", value: formatPrice(data.totals.totalRevenue), hint: "Paid bookings only" },
+        ]
+      : [
+          { icon: Package, label: "Total packages", value: packagesValue },
+          { icon: ClipboardList, label: "Total booking requests", value: data.totals.totalBookings },
+          {
+            icon: ThumbsUp,
+            label: "Confirmed bookings",
+            value: countOf("confirmed", "preparation", "in_progress"),
+            hint: "Accepted, not completed yet",
+          },
+          { icon: CheckCircle2, label: "Completed events", value: countOf("completed") },
+          { icon: Wallet, label: "Total revenue", value: formatPrice(data.totals.totalRevenue), hint: "Paid bookings only" },
+          {
+            icon: AlertCircle,
+            label: "Awaiting payment",
+            value: data.awaitingPayment.count,
+            hint: data.awaitingPayment.count ? `${formatPrice(data.awaitingPayment.amount)} pending` : "Nothing pending",
+          },
+        ]
+    : [];
 
   return (
     <div className="space-y-6">
@@ -70,8 +124,8 @@ export default function AnalyticsView({ title, subtitle, bookingsHref }) {
         <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">{error}</p>
       ) : !data ? (
         <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-28 rounded-xl" />
             ))}
           </div>
@@ -79,22 +133,17 @@ export default function AnalyticsView({ title, subtitle, bookingsHref }) {
         </div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat icon={Wallet} label="Total revenue" value={formatPrice(data.totals.totalRevenue)} hint="Paid bookings only" />
-            <Stat icon={CalendarCheck} label="Total bookings" value={data.totals.totalBookings} />
-            <Stat
-              icon={AlertCircle}
-              label="Awaiting payment"
-              value={data.awaitingPayment.count}
-              hint={data.awaitingPayment.count ? `${formatPrice(data.awaitingPayment.amount)} pending` : "Nothing pending"}
-            />
-            {customers !== undefined && <Stat icon={Users} label="Customers" value={customers} />}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {cards.map((card) => (
+              <Stat key={card.label} {...card} />
+            ))}
           </div>
 
           {data.awaitingPayment.count > 0 && bookingsHref && (
             <div className="flex flex-col items-start justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center">
               <p className="text-sm">
-                {data.awaitingPayment.count} completed event(s) are waiting for the customer to pay.
+                {data.awaitingPayment.count} completed event(s) ({formatPrice(data.awaitingPayment.amount)}) are
+                waiting for the customer to pay.
               </p>
               <Link href={bookingsHref} className={buttonVariants({ size: "sm" })}>
                 View bookings
