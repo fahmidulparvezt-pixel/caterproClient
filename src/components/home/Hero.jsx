@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, CalendarCheck, CreditCard, UtensilsCrossed } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { useSession } from "@/lib/auth-client";
 
 const stats = [
   { icon: UtensilsCrossed, label: "Curated packages" },
@@ -12,6 +13,9 @@ const stats = [
 ];
 
 export default function Hero() {
+  const { data: session, isPending } = useSession();
+  const loggedIn = Boolean(session?.user);
+
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-accent/60 to-background">
       <div className="mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 sm:py-28 lg:px-8">
@@ -53,9 +57,14 @@ export default function Hero() {
             Browse packages
             <ArrowRight className="size-4" />
           </Link>
-          <Link href="/register" className={buttonVariants({ size: "lg", variant: "outline" })}>
-            Create an account
-          </Link>
+          {!isPending && (
+            <Link
+              href={loggedIn ? "/dashboard" : "/register"}
+              className={buttonVariants({ size: "lg", variant: "outline" })}
+            >
+              {loggedIn ? "Go to dashboard" : "Create an account"}
+            </Link>
+          )}
         </motion.div>
 
         <motion.ul
