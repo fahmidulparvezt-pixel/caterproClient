@@ -4,10 +4,15 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
-const fields = [
-  { name: "businessName", label: "Business name" },
-  { name: "phone", label: "Phone", type: "tel" },
+const personalFields = [
+  { name: "name", label: "Your name", required: true, minLength: 2 },
+  { name: "image", label: "Profile image URL", type: "url" },
+  { name: "phone", label: "Phone", type: "tel", pattern: "[0-9+\\- ]{6,20}" },
   { name: "address", label: "Address" },
+];
+
+const businessFields = [
+  { name: "businessName", label: "Business name" },
   { name: "businessImage", label: "Business image URL", type: "url" },
 ];
 
@@ -20,6 +25,9 @@ export default function ProfileForm() {
 
   if (isPending) return <p className="text-muted-foreground">Loading...</p>;
   if (!session) return null;
+
+  const isManager = session.user.role === "manager";
+  const fields = isManager ? [...personalFields, ...businessFields] : personalFields;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -38,28 +46,33 @@ export default function ProfileForm() {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-xl space-y-4">
-      {fields.map((field) => (
-        <label key={field.name} className="block text-sm font-medium">
-          {field.label}
+      <p className="text-sm text-muted-foreground">Email: {session.user.email}</p>
+
+      {fields.map(({ name, label, type = "text", ...rules }) => (
+        <label key={name} className="block text-sm font-medium">
+          {label}
           <input
-            name={field.name}
-            type={field.type || "text"}
-            defaultValue={session.user[field.name] || ""}
+            name={name}
+            type={type}
+            defaultValue={session.user[name] || ""}
             className={inputClass}
+            {...rules}
           />
         </label>
       ))}
 
-      <label className="block text-sm font-medium">
-        Business description
-        <textarea
-          name="businessDescription"
-          rows={4}
-          maxLength={500}
-          defaultValue={session.user.businessDescription || ""}
-          className={inputClass}
-        />
-      </label>
+      {isManager && (
+        <label className="block text-sm font-medium">
+          Business description
+          <textarea
+            name="businessDescription"
+            rows={4}
+            maxLength={500}
+            defaultValue={session.user.businessDescription || ""}
+            className={inputClass}
+          />
+        </label>
+      )}
 
       <button
         type="submit"
