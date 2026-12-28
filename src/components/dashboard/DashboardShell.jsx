@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   CalendarCheck,
   ChefHat,
+  ClipboardList,
   CreditCard,
   FolderTree,
   Home,
@@ -15,6 +16,7 @@ import {
   Package,
   Receipt,
   Store,
+  UserRound,
   Users,
   UserCog,
   X,
@@ -30,6 +32,7 @@ const NAV = {
     { href: "/dashboard/customer", label: "Overview", icon: LayoutDashboard, exact: true },
     { href: "/dashboard/customer/bookings", label: "My bookings", icon: CalendarCheck },
     { href: "/dashboard/customer/payments", label: "Payment history", icon: CreditCard },
+    { href: "/dashboard/customer/profile", label: "My profile", icon: UserRound },
   ],
   manager: [
     { href: "/dashboard/manager", label: "Overview", icon: LayoutDashboard, exact: true },
@@ -43,6 +46,7 @@ const NAV = {
     { href: "/dashboard/admin/customers", label: "Customers", icon: Users },
     { href: "/dashboard/admin/categories", label: "Categories", icon: FolderTree },
     { href: "/dashboard/admin/packages", label: "Packages", icon: Package },
+    { href: "/dashboard/admin/bookings", label: "All bookings", icon: ClipboardList },
     { href: "/dashboard/admin/transactions", label: "Transactions", icon: Receipt },
   ],
 };
