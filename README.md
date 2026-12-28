@@ -6,7 +6,7 @@ Frontend of CaterPro, a catering service management platform where customers boo
 
 - Client: https://caterpro-client-gold.vercel.app
 - Server API: https://caterproserver.onrender.com
-- Server repository: https://github.com/YOUR-USERNAME/caterpro-server
+- Server repository:https://github.com/fahmidulparvezt-pixel/caterproServer
 
 The server runs on a free Render plan and sleeps when idle. Open the API link once and wait about a minute before testing.
 
