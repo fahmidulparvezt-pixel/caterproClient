@@ -32,6 +32,9 @@ export default function Footer() {
             <li>
               <Link href="/register" className="hover:text-foreground">Register</Link>
             </li>
+            <li>
+              <Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link>
+            </li>
           </ul>
         </div>
 
