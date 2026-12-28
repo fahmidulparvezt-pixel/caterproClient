@@ -2,6 +2,24 @@
 
 Frontend of CaterPro, a catering service management platform where customers book catering packages, managers handle bookings and admins oversee the system.
 
+## Live Links
+
+- Client: https://caterpro-client-gold.vercel.app
+- Server API: https://caterproserver.onrender.com
+- Server repository: https://github.com/YOUR-USERNAME/caterpro-server
+
+The server runs on a free Render plan and sleeps when idle. Open the API link once and wait about a minute before testing.
+
+## Test Accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | YOUR-ADMIN-EMAIL | YOUR-ADMIN-PASSWORD |
+| Manager | YOUR-MANAGER-EMAIL | YOUR-MANAGER-PASSWORD |
+| Customer | YOUR-CUSTOMER-EMAIL | YOUR-CUSTOMER-PASSWORD |
+
+Payments use the SSLCommerz sandbox, so no real money is charged.
+
 ## Features
 
 - Browse packages with search, category and price filters, sorting and pagination
@@ -9,13 +27,26 @@ Frontend of CaterPro, a catering service management platform where customers boo
 - Email/password and Google login (BetterAuth with JWT)
 - Role based dashboards for customers, managers and admins
 - Booking flow: request, accept or reject, preparation, in progress, completed
+- Booking details page with progress tracking
 - Online payment with SSLCommerz (sandbox) after an event is completed
+- Customer reviews for completed bookings
 - AI chatbot that recommends packages from the database
+- Admin tools: users and roles, categories, packages, bookings and transactions
 - Responsive design
 
 ## Tech Stack
 
 Next.js (App Router), JavaScript, Tailwind CSS, shadcn/ui, Framer Motion, Recharts, BetterAuth, MongoDB
+
+## NPM Packages
+
+- next, react, react-dom
+- better-auth, mongodb
+- tailwindcss, tw-animate-css
+- shadcn/ui components (radix-ui, class-variance-authority, clsx, tailwind-merge)
+- framer-motion, recharts
+- lucide-react, react-icons
+- sonner
 
 ## Getting Started
 
@@ -47,9 +78,4 @@ GOOGLE_CLIENT_SECRET=
 
 ## User Roles
 
-New accounts are customers. An admin can change a user's role to manager. Log out and log in again after a role change.
-
-## Live Links
-
-- Client: add after deployment
-- Server: add after deployment
+New accounts are customers. An admin can change a user's role to manager or admin. Log out and log in again after a role change.
