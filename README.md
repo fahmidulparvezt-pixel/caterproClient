@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# CaterPro Client
+
+Frontend of CaterPro, a catering service management platform where customers book catering packages, managers handle bookings and admins oversee the system.
+
+## Features
+
+- Browse packages with search, category and price filters, sorting and pagination
+- Package details with gallery, menu and caterer information
+- Email/password and Google login (BetterAuth with JWT)
+- Role based dashboards for customers, managers and admins
+- Booking flow: request, accept or reject, preparation, in progress, completed
+- Online payment with SSLCommerz (sandbox) after an event is completed
+- AI chatbot that recommends packages from the database
+- Responsive design
+
+## Tech Stack
+
+Next.js (App Router), JavaScript, Tailwind CSS, shadcn/ui, Framer Motion, Recharts, BetterAuth, MongoDB
 
 ## Getting Started
 
-First, run the development server:
+Run the CaterPro server first, then:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create `.env.local` in the project root:
 
-## Learn More
+```
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+MONGODB_URI=
+DB_NAME=caterpro
+NEXT_PUBLIC_API_URL=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+```
 
-To learn more about Next.js, take a look at the following resources:
+`NEXT_PUBLIC_API_URL` is the address of the running server.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## User Roles
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+New accounts are customers. An admin can change a user's role to manager. Log out and log in again after a role change.
 
-## Deploy on Vercel
+## Live Links
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Client: add after deployment
+- Server: add after deployment
