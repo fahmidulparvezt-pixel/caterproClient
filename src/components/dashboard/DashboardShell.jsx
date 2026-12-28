@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   CalendarCheck,
+  CalendarClock,
   ChefHat,
   ClipboardList,
   CreditCard,
@@ -19,6 +20,7 @@ import {
   UserRound,
   Users,
   UserCog,
+  Wallet,
   X,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -38,6 +40,8 @@ const NAV = {
     { href: "/dashboard/manager", label: "Overview", icon: LayoutDashboard, exact: true },
     { href: "/dashboard/manager/packages", label: "My packages", icon: Package },
     { href: "/dashboard/manager/bookings", label: "Booking requests", icon: CalendarCheck },
+    { href: "/dashboard/manager/events", label: "Events", icon: CalendarClock },
+    { href: "/dashboard/manager/payments", label: "Payments", icon: Wallet },
     { href: "/dashboard/manager/profile", label: "Business profile", icon: Store },
   ],
   admin: [
