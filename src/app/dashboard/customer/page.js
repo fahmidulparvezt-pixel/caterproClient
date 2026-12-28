@@ -3,26 +3,29 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertCircle, CheckCircle2, Wallet } from "lucide-react";
+import { AlertCircle, CalendarCheck, CheckCircle2, Clock, ThumbsUp, Wallet } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import StatusBadge from "@/components/dashboard/StatusBadge";
 import { formatPrice } from "@/components/packages/PackageCard";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 
 const prettyStatus = (s) => String(s).replace(/[_-]/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+const formatDate = (d) =>
+  new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 function Stat({ icon: Icon, label, value, hint }) {
   return (
     <Card>
       <CardContent className="flex items-center gap-4">
-        <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <Icon className="size-6" />
         </span>
-        <div>
+        <div className="min-w-0">
           <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="text-2xl font-bold">{value}</p>
+          <p className="truncate text-2xl font-bold">{value}</p>
           {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
         </div>
       </CardContent>
@@ -33,14 +36,29 @@ function Stat({ icon: Icon, label, value, hint }) {
 export default function CustomerOverview() {
   const { data: session } = useSession();
   const [data, setData] = useState(null);
+  const [recent, setRecent] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api("/api/analytics/customer", { auth: true })
-      .then((res) => setData(res.data))
+    Promise.all([
+      api("/api/analytics/customer", { auth: true }),
+      api("/api/bookings/mine", { auth: true }),
+    ])
+      .then(([stats, bookings]) => {
+        setData(stats.data);
+        setRecent(
+          [...bookings.data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5)
+        );
+      })
       .catch((e) => setError(e.message));
   }, []);
 
+  const count = (...statuses) =>
+    (data?.statusDistribution || [])
+      .filter((s) => statuses.includes(s.status))
+      .reduce((total, s) => total + s.count, 0);
+
+  const total = (data?.statusDistribution || []).reduce((sum, s) => sum + s.count, 0);
   const chart = (data?.statusDistribution || []).map((s) => ({ status: prettyStatus(s.status), count: s.count }));
 
   return (
@@ -53,16 +71,24 @@ export default function CustomerOverview() {
       {error ? (
         <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">{error}</p>
       ) : !data ? (
-        <div className="grid gap-4 sm:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-28 rounded-xl" />
           ))}
         </div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Stat icon={Wallet} label="Total spent" value={formatPrice(data.spent.total)} />
-            <Stat icon={CheckCircle2} label="Paid bookings" value={data.spent.count} />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Stat icon={CalendarCheck} label="Total bookings" value={total} />
+            <Stat icon={Clock} label="Pending requests" value={count("pending")} />
+            <Stat
+              icon={ThumbsUp}
+              label="Confirmed bookings"
+              value={count("confirmed", "preparation", "in_progress")}
+              hint="Accepted, not completed yet"
+            />
+            <Stat icon={CheckCircle2} label="Completed events" value={count("completed")} />
+            <Stat icon={Wallet} label="Total amount paid" value={formatPrice(data.spent.total)} />
             <Stat
               icon={AlertCircle}
               label="Awaiting payment"
@@ -84,17 +110,51 @@ export default function CustomerOverview() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Bookings by status</CardTitle>
-              <CardDescription>How your bookings are progressing.</CardDescription>
+              <CardTitle>Recent bookings</CardTitle>
+              <CardDescription>Your latest booking requests.</CardDescription>
             </CardHeader>
             <CardContent>
-              {chart.length === 0 ? (
-                <p className="py-10 text-center text-sm text-muted-foreground">
+              {recent.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
                   No bookings yet.{" "}
                   <Link href="/packages" className="font-medium text-primary hover:underline">
                     Browse packages
                   </Link>
                 </p>
+              ) : (
+                <ul className="divide-y">
+                  {recent.map((b) => (
+                    <li key={b._id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{b.packageSnapshot?.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatDate(b.eventDate)} · {b.guestCount} guests · {formatPrice(b.totalAmount)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <StatusBadge status={b.status} />
+                        <Link
+                          href={`/dashboard/customer/bookings/${b._id}`}
+                          className={buttonVariants({ variant: "outline", size: "sm" })}
+                        >
+                          View
+                        </Link>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Bookings by status</CardTitle>
+              <CardDescription>How your bookings are progressing.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {chart.length === 0 ? (
+                <p className="py-10 text-center text-sm text-muted-foreground">No bookings yet.</p>
               ) : (
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
