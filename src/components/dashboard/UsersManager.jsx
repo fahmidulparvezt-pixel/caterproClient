@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -21,13 +22,15 @@ const formatDate = (d) =>
 export default function UsersManager({ role }) {
   const isManager = role === "manager";
   const label = isManager ? "manager" : "customer";
+  const basePath = isManager ? "/dashboard/admin/managers" : "/dashboard/admin/customers";
+  const otherRoles = ["customer", "manager", "admin"].filter((r) => r !== role);
 
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [users, setUsers] = useState(null);
   const [error, setError] = useState("");
-  const [confirm, setConfirm] = useState(null); // { kind: "status" | "role", user }
+  const [confirm, setConfirm] = useState(null); // { kind: "status" | "role", user, role? }
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -60,9 +63,12 @@ export default function UsersManager({ role }) {
         await api(`/api/admin/users/${user._id}/status`, { method: "PATCH", auth: true, body: { isActive: next } });
         toast.success(next ? "Account activated" : "Account deactivated");
       } else {
-        const next = isManager ? "customer" : "manager";
-        await api(`/api/admin/users/${user._id}/role`, { method: "PATCH", auth: true, body: { role: next } });
-        toast.success(`Role changed to ${next}`);
+        await api(`/api/admin/users/${user._id}/role`, {
+          method: "PATCH",
+          auth: true,
+          body: { role: confirm.role },
+        });
+        toast.success(`Role changed to ${confirm.role}`);
       }
       setConfirm(null);
       setReloadKey((k) => k + 1);
@@ -75,6 +81,21 @@ export default function UsersManager({ role }) {
 
   const target = confirm?.user;
   const deactivating = target && target.isActive !== false;
+  const makingAdmin = confirm?.kind === "role" && confirm.role === "admin";
+
+  let title = "";
+  let description = "";
+  if (confirm?.kind === "status") {
+    title = deactivating ? "Deactivate this account?" : "Activate this account?";
+    description = deactivating
+      ? `${target?.name} will no longer be able to use their dashboard.`
+      : `${target?.name} will be able to use their dashboard again.`;
+  } else if (confirm?.kind === "role") {
+    title = `Change role to ${confirm.role}?`;
+    description = makingAdmin
+      ? `${target?.name} will get full admin access. Admin accounts cannot be changed back from the dashboard.`
+      : `${target?.name} will get the ${confirm.role} dashboard the next time they log in.`;
+  }
 
   return (
     <div className="space-y-6">
@@ -144,9 +165,24 @@ export default function UsersManager({ role }) {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
-                      <Button variant="outline" size="sm" onClick={() => setConfirm({ kind: "role", user: u })}>
-                        {isManager ? "Make customer" : "Make manager"}
-                      </Button>
+                      <Link href={`${basePath}/${u._id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                        Details
+                      </Link>
+                      <select
+                        className={selectClass}
+                        value=""
+                        onChange={(e) =>
+                          e.target.value && setConfirm({ kind: "role", user: u, role: e.target.value })
+                        }
+                        aria-label={`Change role of ${u.name}`}
+                      >
+                        <option value="">Change role</option>
+                        {otherRoles.map((r) => (
+                          <option key={r} value={r}>
+                            Make {r}
+                          </option>
+                        ))}
+                      </select>
                       <Button variant="outline" size="sm" onClick={() => setConfirm({ kind: "status", user: u })}>
                         {u.isActive === false ? "Activate" : "Deactivate"}
                       </Button>
@@ -161,24 +197,10 @@ export default function UsersManager({ role }) {
 
       <ConfirmDialog
         open={Boolean(confirm)}
-        title={
-          confirm?.kind === "status"
-            ? deactivating
-              ? "Deactivate this account?"
-              : "Activate this account?"
-            : isManager
-              ? "Change role to customer?"
-              : "Change role to manager?"
-        }
-        description={
-          confirm?.kind === "status"
-            ? deactivating
-              ? `${target?.name} will no longer be able to use their dashboard.`
-              : `${target?.name} will be able to use their dashboard again.`
-            : `${target?.name} will get the ${isManager ? "customer" : "manager"} dashboard the next time they log in.`
-        }
+        title={title}
+        description={description}
         confirmLabel="Confirm"
-        destructive={confirm?.kind === "status" && deactivating}
+        destructive={(confirm?.kind === "status" && deactivating) || makingAdmin}
         loading={busy}
         onConfirm={handleConfirm}
         onCancel={() => setConfirm(null)}
