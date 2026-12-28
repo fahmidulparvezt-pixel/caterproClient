@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, MessageCircle, Send, X } from "lucide-react";
+import { Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatPrice } from "@/components/packages/PackageCard";
@@ -17,6 +17,28 @@ const GREETING = {
 };
 
 const SUGGESTIONS = ["Wedding for 150 guests", "Birthday party under ৳800 per person", "Corporate lunch for 50 people"];
+
+// Happy face licking its lips: lines follow the text color, tongue is orange
+function YummyIcon({ className }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M7 9.5q1.5-2 3 0" />
+      <path d="M14 9.5q1.5-2 3 0" />
+      <path d="M7 14q5 3.5 10 0" />
+      <path d="M13 15.7v1a1.8 1.8 0 0 0 3.6 0v-2.4z" fill="#fb923c" stroke="#fb923c" />
+    </svg>
+  );
+}
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -78,7 +100,7 @@ export default function ChatWidget() {
           >
             <div className="flex items-center justify-between bg-primary px-4 py-3 text-primary-foreground">
               <div className="flex items-center gap-2">
-                <Bot className="size-5" />
+                <YummyIcon className="size-6" />
                 <div>
                   <p className="text-sm font-semibold leading-none">CaterPro Assistant</p>
                   <p className="mt-1 text-xs opacity-80">Suggests real packages</p>
@@ -172,14 +194,26 @@ export default function ChatWidget() {
       </AnimatePresence>
 
       <div className="flex justify-end">
-        <button
-          onClick={() => setOpen((v) => !v)}
-          className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105"
-          aria-label={open ? "Close chat" : "Open chat assistant"}
-          aria-expanded={open}
-        >
-          {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
-        </button>
+        <div className="relative">
+          {/* soft light coming out of the button */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-2 rounded-full bg-white/40 blur-xl motion-safe:animate-pulse"
+          />
+          <button
+            onClick={() => setOpen((v) => !v)}
+            className="relative flex size-14 items-center justify-center overflow-hidden rounded-full border border-white/30 bg-gradient-to-br from-neutral-600 via-neutral-950 to-black text-white shadow-[0_0_24px_rgba(255,255,255,0.45),inset_0_1px_1px_rgba(255,255,255,0.5)] transition-transform hover:scale-105"
+            aria-label={open ? "Close chat" : "Open chat assistant"}
+            aria-expanded={open}
+          >
+            {/* glossy highlight */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-2 top-1 h-5 rounded-full bg-gradient-to-b from-white/50 to-transparent"
+            />
+            {open ? <X className="relative size-6" /> : <YummyIcon className="relative size-8 text-red-500" />}
+          </button>
+        </div>
       </div>
     </div>
   );
